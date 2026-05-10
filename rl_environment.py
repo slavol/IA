@@ -82,8 +82,9 @@ class SmartHomeEnv(gym.Env):
         grid_demand = actual_battery_change - net_energy
         
         # 4. Funcția de Recompensă (Reward)
-        # Costul = Curentul din rețea * Prețul curent. Recompensa este negativul costului (vrem să o maximizăm).
-        cost = grid_demand * pret
+        # Factura plătește energia cumpărată din rețea. Surplusul/exportul nu este tratat ca venit aici,
+        # ca să evităm strategii nerealiste în care agentul descarcă bateria doar ca să "vândă" la preț de import.
+        cost = max(grid_demand, 0.0) * pret
         reward = -cost
         
         # Penalizare ușoară dacă încearcă acțiuni imposibile (ex: să descarce o baterie goală), 
@@ -96,6 +97,7 @@ class SmartHomeEnv(gym.Env):
         self.current_step += 1
         done = self.current_step >= self.max_steps
         truncated = False
+
         
         return self._get_observation(), reward, done, truncated, {}
 

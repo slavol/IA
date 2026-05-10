@@ -1,4 +1,4 @@
-household_power_consumption.txt
 *.csv
-venv/
+.venv/
 __pycache__/
+household_power_consumption.txt
